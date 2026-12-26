@@ -230,6 +230,24 @@ int main(void) {
     }
 
     {
+        const char* invalid[] = {
+            "\xC0\x80",
+            "\xE0\x9F\xBF",
+            "\xF0\x8F\xBF\xBF", // Overlong encodings
+            "\xED\xA0\x80",     // Surrogate U+D800
+            "\xF4\x90\x80\x80", // Above U+10FFFF
+        };
+        for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+            uint8_t width = 0;
+            VERIFY(ffUtf8CharLenWidth(invalid[i], (uint32_t) strlen(invalid[i]), &width) == 1);
+            VERIFY(width == 1);
+        }
+        VERIFY(ffUtf8CharLenWidth("\xE0\xA0\x80", 3, nullptr) == 3);
+        VERIFY(ffUtf8CharLenWidth("\xF0\x90\x80\x80", 4, nullptr) == 4);
+        VERIFY(ffUtf8CharLenWidth("\xF4\x8F\xBF\xBF", 4, nullptr) == 4);
+    }
+
+    {
         VERIFY(ffUtf8StrWidth("abc", 3) == 3);
     }
 
